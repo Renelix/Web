@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC LAB – Gestione attività di Windows</title>
+<style>
+:root{
+ --navy:#101820;--navy2:#18232d;--blue:#477da5;--cyan:#69a6b8;--violet:#8b82a8;
+ --green:#6f9d83;--amber:#c49a5a;--red:#bd7777;--bg:#151c23;--card:#202a33;
+ --text:#e2e8ed;--muted:#a0adb8;--line:#35434f;--panel:#26333e;
+ --shadow:0 8px 22px rgba(0,0,0,.18)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#151c23;color:var(--text);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:focus-visible,input:focus-visible{outline:2px solid #8bb9d1;outline-offset:2px}
+.wrap{max-width:1220px;margin:auto;padding:22px}
+.hero{position:relative;overflow:hidden;background:#202d38;color:#eef3f6;padding:32px;border:1px solid #3b4b58;border-radius:12px;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #718b9b25;border-radius:50%;right:-95px;top:-150px;box-shadow:0 0 0 35px #718b9b0c,0 0 0 70px #718b9b08}
+.hero-content{position:relative;z-index:1;max-width:780px}
+.eyebrow,.tag,.label{font-size:11px;letter-spacing:1.15px;font-weight:800;text-transform:uppercase;color:var(--muted)}
+.hero .eyebrow{color:#a7c3d0}
+.hero h1{font-size:clamp(34px,5vw,53px);line-height:1.04;margin:12px 0;font-weight:750;letter-spacing:-1.2px}
+.hero p{color:#c3cdd5;max-width:720px;font-size:16px}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hero-chip{border:1px solid #52616c;background:#293945;border-radius:5px;padding:5px 10px;font-size:12px;color:#d4dfe5}
+.hero-art{position:absolute;right:5%;bottom:0;width:230px;height:190px;opacity:.72}
+.stats,.grid2,.grid3{display:grid;gap:13px}
+.stats{grid-template-columns:repeat(3,1fr);margin:18px 0 12px}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:var(--shadow)}
+.stat{position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:65px;height:65px;border-radius:50%;background:#344554;right:-28px;top:-30px;opacity:.45}
+.stat strong{font-size:29px;display:block;position:relative;z-index:1;color:#f0f3f5}
+.stat span{font-size:13px;color:var(--muted)}
+.progress,.bar{height:8px;background:#35424d;border-radius:2px;overflow:hidden}
+.progress span,.bar span{height:100%;display:block;background:#6c9bb4;border-radius:2px;transition:width .35s ease}
+.progress{margin:12px 0 3px}
+.progress-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:5px}
+nav{display:flex;gap:7px;overflow-x:auto;position:sticky;top:0;background:#151c23ed;backdrop-filter:blur(8px);padding:12px 0;z-index:5;scrollbar-width:thin}
+.tab,.secondary{white-space:nowrap;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:#202a33;color:#d4dde4;font-size:13px;font-weight:700}
+.tab.active,.primary{background:#3e6e8d;color:white;border-color:#527f9d}
+.primary{border:1px solid #527f9d;border-radius:6px;padding:11px 17px;font-size:14px;font-weight:750;box-shadow:none}
+.secondary{background:#26333e}
+.view.hidden{display:none}
+.heading{font-size:clamp(24px,3vw,30px);font-weight:750;letter-spacing:-.5px;margin:8px 0;color:#edf1f4}
+.sub,.muted{color:var(--muted)}
+.sub{font-size:14px;margin:0 0 18px}
+.notice,.feedback{background:#293945;border-left:3px solid #6c9bb4;padding:12px 14px;border-radius:2px;font-size:13px;margin-top:13px;color:#d5dfe5}
+.feedback{background:#2b3942}
+.option{display:block;width:100%;text-align:left;background:#26333e;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-top:8px;font-size:14px;font-weight:600}
+.option.good{background:#263b34;border-color:#668d77}
+.option.bad{background:#422f32;border-color:#a66e72}
+.option:disabled{opacity:1;cursor:default}
+.tag{color:#9bb8c8}
+.small{font-size:13px}
+.mt{margin-top:16px}.mb{margin-bottom:13px}
+.rowitem{display:grid;grid-template-columns:1.5fr .65fr .65fr .65fr auto;gap:8px;align-items:center;padding:11px 7px;border-bottom:1px solid var(--line);font-size:13px}
+.rowitem.head{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.rowitem button{font-size:11px;padding:6px 9px;border:1px solid var(--line);border-radius:5px;background:#2c3944;color:#dce4e9}
+.rowitem button:disabled{opacity:.35;cursor:not-allowed}
+label.tick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+input[type=checkbox]{accent-color:#6c9bb4;width:17px;height:17px;margin-top:3px}
+input[type=number],input[type=text]{width:100%;padding:10px 11px;border:1px solid #45535f;border-radius:6px;background:#18222b;color:var(--text);margin-top:6px;font-size:14px}
+input::placeholder{color:#788793}
+.footer{text-align:center;color:#83919c;font-size:12px;padding:28px 0}
+.hw-card{min-height:120px;text-align:left;border:1px solid var(--line);cursor:pointer}
+.hw-card:hover{border-color:#7599ad;background:#26333e}
+.hw-card b{font-size:18px}
+.hw-icon{font-size:25px;display:block;margin-bottom:7px}
+.lab-window{border:1px solid #45535f;border-radius:7px;overflow:hidden;background:#1b252e;box-shadow:var(--shadow);margin-top:15px}
+.window-bar{display:flex;align-items:center;gap:8px;background:#2c3944;padding:10px 13px;font-size:12px;font-weight:750;color:#dce4e9}
+.window-dots{display:flex;gap:5px;margin-left:auto}
+.window-dots i{width:8px;height:8px;border-radius:50%;background:#71808b}
+.window-body{display:grid;grid-template-columns:155px 1fr;min-height:190px}
+.window-side{background:#202b34;padding:14px 10px;border-right:1px solid var(--line);font-size:12px;color:#aebbc4}
+.window-side div{padding:8px;border-radius:4px;margin:3px 0}
+.window-side .selected{background:#354b5b;color:#e3edf2;font-weight:750}
+.window-main{padding:16px}
+.mini-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini-resource{border:1px solid var(--line);border-radius:5px;padding:10px;background:#202b34}
+.mini-resource b{display:block;font-size:13px;color:#cbd5dc}
+.mini-resource strong{font-size:20px;color:#e5ebef}
+.pc-illustration{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:center}
+.pc-tower{background:#1b2731;border:1px solid #3a4b58;border-radius:8px;padding:18px;min-height:230px;display:flex;align-items:center;justify-content:center;position:relative}
+.pc-case{width:150px;height:190px;background:#758b9b;border:6px solid #536a7c;border-radius:7px;position:relative;box-shadow:inset 0 0 0 2px #aab9c3}
+.pc-case:before{content:"";position:absolute;left:15px;right:15px;top:15px;height:95px;border-radius:3px;background:#263c4d;border:2px solid #9aafbd}
+.pc-case:after{content:"";position:absolute;bottom:15px;left:20px;width:8px;height:8px;border-radius:50%;background:#91b6a0;box-shadow:20px 0 #536c7d,40px 0 #536c7d}
+.part{position:absolute;z-index:2;border:1px solid #9ab7c8;background:#34556b;color:#f0f5f7;border-radius:3px;font-size:9px;font-weight:800;padding:4px 5px}
+.part.cpu{top:29px;left:24px}.part.ram{top:29px;right:22px;border-color:#b3a5c9;background:#514966}.part.disk{bottom:27px;left:22px;border-color:#c9ae7b;background:#66563c}.part.net{bottom:27px;right:18px;border-color:#94b69d;background:#3e5b4b}
+.component-list{display:grid;gap:8px}
+.component-key{display:flex;gap:10px;align-items:center;background:#26333e;border:1px solid var(--line);padding:10px;border-radius:5px;font-size:13px;color:var(--text);text-align:left}
+.key-dot{width:11px;height:11px;border-radius:2px;background:#69a6b8;flex:none}
+.key-dot.purple{background:#8b82a8}.key-dot.gold{background:#c49a5a}.key-dot.green{background:#6f9d83}
+.resource-card{border:1px solid var(--line);border-radius:7px;padding:13px;background:#202a33}
+.resource-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.resource-top strong{font-size:24px;color:#edf2f5}
+.resource-icon{font-size:19px}
+.resource-card .bar{margin-top:10px;height:8px}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.badge-item{border:1px solid var(--line);border-radius:6px;padding:11px;text-align:center;background:#26313a;color:#cdd6dc}
+.badge-item .medal{font-size:24px;display:block;filter:grayscale(1);opacity:.3}
+.badge-item.unlocked{background:#35352e;border-color:#8f805b}
+.badge-item.unlocked .medal{filter:none;opacity:1}
+.badge-item b{display:block;font-size:12px}
+.badge-item small{font-size:11px;color:var(--muted)}
+.mission-card{border-left:3px solid #8b82a8}
+.mission-card .tag{color:#b4a9cc}
+@media(max-width:760px){.wrap{padding:13px}.hero{padding:23px}.hero-art{opacity:.17;right:-25px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.grid3{grid-template-columns:1fr 1fr}.pc-illustration{grid-template-columns:1fr}.window-body{grid-template-columns:110px 1fr}.mini-bars{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.rowitem{grid-template-columns:1.25fr .55fr .55fr auto}.rowitem .disk{display:none}.badge-grid{grid-template-columns:1fr 1fr}.hero h1{font-size:36px}.window-body{grid-template-columns:1fr}.window-side{display:flex;gap:4px;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.window-side div{white-space:nowrap}.rowitem.head .disk{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+.window-appmark{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid #587487;border-radius:4px;color:#b8d0dc;background:#213746;font-size:13px;margin-right:2px}
+input[type=number],input[type=text]{background:#17232c;border-color:#405360;border-radius:5px;padding:11px 12px}
+input[type=number]:focus,input[type=text]:focus{border-color:#83b8c5;box-shadow:0 0 0 3px #83b8c51c}
+button{letter-spacing:.1px}
+::selection{background:#577e97;color:white}
+/* --- PC LAB visual refinement --- */
+:root{
+ --bg:#111820;--card:#1b2630;--panel:#202e39;--line:#344653;
+ --text:#e7edf1;--muted:#a3b1bc;--blue:#6f9db8;--cyan:#83b8c5;
+ --violet:#9b91b6;--green:#80a990;--amber:#c7a36c;
+ --shadow:0 12px 30px rgba(0,0,0,.20);
+}
+body{
+ background:
+  radial-gradient(ellipse at 82% 0%,rgba(83,119,143,.10),transparent 36rem),
+  linear-gradient(180deg,#121a22 0%,#111820 48%,#141e27 100%);
+ color:var(--text);letter-spacing:.005em;
+}
+.wrap{max-width:1280px;padding:26px 28px}
+.hero{
+ min-height:270px;padding:38px 42px;border-radius:13px;
+ background:
+  linear-gradient(105deg,rgba(23,36,47,.98) 0%,rgba(27,43,55,.96) 58%,rgba(31,49,61,.93) 100%);
+ border:1px solid #405463;box-shadow:0 18px 42px rgba(0,0,0,.24);
+}
+.hero:before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.20;
+ background-image:linear-gradient(rgba(147,177,193,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(147,177,193,.12) 1px,transparent 1px);
+ background-size:28px 28px;
+ mask-image:linear-gradient(90deg,black,transparent 88%);
+}
+.hero:after{width:360px;height:360px;right:-140px;top:-210px;border-color:#7893a42b;box-shadow:0 0 0 44px #7893a410,0 0 0 88px #7893a408}
+.hero-content{max-width:690px}
+.hero .eyebrow{display:flex;align-items:center;gap:10px;color:#a9c5d3;letter-spacing:1.55px}
+.hero .eyebrow:before{content:"";width:24px;height:2px;background:#83b8c5}
+.hero h1{font-size:clamp(38px,5.2vw,58px);letter-spacing:-1.8px;line-height:1.02;margin:17px 0 14px}
+.hero h1:after{content:"";display:block;width:58px;height:3px;background:#83b8c5;margin-top:18px}
+.hero p{font-size:15px;line-height:1.75;color:#c0ccd4;max-width:620px}
+.hero-chips{gap:9px;margin-top:22px}
+.hero-chip{display:inline-flex;align-items:center;gap:7px;background:#1a2a35;border-color:#425866;border-radius:4px;padding:7px 11px;font-size:11px;letter-spacing:.25px}
+.hero-art{right:4%;bottom:5px;width:330px;height:235px;opacity:.94;filter:drop-shadow(0 12px 22px #080d12aa)}
+.stats{gap:14px;margin:20px 0 14px}
+.stat,.card{border-radius:9px;box-shadow:var(--shadow);background:linear-gradient(145deg,#202c36,#1a252e);border-color:#344652}
+.stat{padding:18px 20px;min-height:108px}
+.stat:after{width:90px;height:90px;right:-38px;top:-42px;background:#425a69;opacity:.20}
+.stat .label{font-size:10px;letter-spacing:1.35px}
+.stat strong{font-size:31px;color:#f1f5f7;letter-spacing:-.7px}
+.stat span{font-size:12px}
+.progress{height:6px;border-radius:10px;background:#2d3b46}
+.progress span,.bar span{border-radius:10px;background:linear-gradient(90deg,#668da7,#83b8c5)}
+.progress-caption{font-size:11px;letter-spacing:.2px}
+nav{
+ top:0;margin:20px -4px 18px;padding:10px 4px;
+ background:rgba(17,24,32,.94);border-top:1px solid #2d3c47;border-bottom:1px solid #2d3c47;
+ backdrop-filter:blur(12px);gap:8px;
+}
+.tab,.secondary{background:#1b2731;border-color:#3a4b57;border-radius:5px;padding:9px 13px;font-size:12px;letter-spacing:.15px}
+.tab.active,.primary{background:#426b86;border-color:#5f8ba5;color:#f5f8fa}
+.primary{border-radius:5px;padding:11px 17px;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.secondary{background:#25333e}
+.heading{display:flex;align-items:center;gap:12px;font-size:clamp(25px,3vw,31px);letter-spacing:-.8px;margin:12px 0 8px}
+.heading:before{content:"";width:4px;height:27px;background:#83b8c5;border-radius:2px;flex:none}
+.sub{font-size:13px;line-height:1.7;margin-left:16px;color:#aebbc4}
+.card{padding:21px}
+.tag{font-size:10px;letter-spacing:1.45px;color:#9eb9c8}
+.notice,.feedback{background:#202f39;border-left:3px solid #789eb4;border-radius:3px;padding:13px 15px;line-height:1.65}
+.option{background:#22313c;border-radius:5px;border-color:#3a4b57;line-height:1.5}
+.option:hover:not(:disabled){background:#2b3d49;border-color:#63849a}
+.hw-card{background:#202d37}
+.lab-window{border-radius:8px;border-color:#435563}
+.window-bar{background:#293a46}
+.window-body{min-height:205px}
+.window-side{background:#1d2a34}
+.mini-resource{background:#1b2933;border-radius:4px}
+.pc-tower{background:linear-gradient(145deg,#1d2b35,#18232c);border-color:#3b4e5b;border-radius:8px}
+.pc-case{background:linear-gradient(90deg,#687f90,#8b9ca7);border-color:#4b6172;box-shadow:inset 0 0 0 2px #a9b7c0,5px 8px 18px #080e13aa}
+.pc-case:before{background:#203747;border-color:#a2b5c1}
+.component-key{background:#202e38;border-radius:5px;border-color:#3a4d59}
+.component-key:hover{background:#293b47;border-color:#7095aa}
+.resource-card{background:#1d2933;border-radius:6px}
+.badge-grid{gap:10px}
+.badge-item{background:#1d2932;border-radius:6px;padding:13px 10px}
+.badge-item .medal{filter:grayscale(1);opacity:.48;font-size:21px}
+.badge-item.unlocked{background:#2a302d;border-color:#758d7d}
+.mission-card{border-left:3px solid #9389aa}
+.footer{border-top:1px solid #2c3b46;margin-top:26px;letter-spacing:.5px}
+#start .grid2>.card{
+ position:relative;min-height:112px;padding:18px 18px 16px 68px;
+ background:#1d2a34;transition:border-color .18s,transform .18s;
+}
+#start .grid2>.card:hover{border-color:#607f92;transform:translateY(-2px)}
+#start .grid2>.card:before{
+ content:"";position:absolute;left:19px;top:21px;width:32px;height:32px;
+ border:1px solid #526f80;border-radius:7px;background:#263946;
+}
+#start .grid2>.card:after{
+ content:attr(data-symbol);position:absolute;left:27px;top:24px;color:#a9c7d4;font-size:17px;font-weight:700
+}
+#badges .medal{font-size:0}
+#badges .medal:after{font-size:19px}
+#badges [data-badge="first"] .medal:after{content:"01"}
+#badges [data-badge="observer"] .medal:after{content:"02"}
+#badges [data-badge="mission"] .medal:after{content:"03"}
+#badges [data-badge="quiz"] .medal:after{content:"04"}
+#badges [data-badge="expert"] .medal:after{content:"05"}
+.chart-wrap{margin-top:14px;background:#18232c;border:1px solid #344653;border-radius:8px;padding:14px 14px 10px}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.chart-head b{font-size:13px;letter-spacing:.2px}
+.chart-head span{font-size:11px;color:var(--muted)}
+#reschart{width:100%;height:220px;display:block;background:#151d25;border:1px solid #2c3b46;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:#c5d0d7}
+.legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;border-radius:1px}
+.axis-note{display:flex;justify-content:space-between;font-size:10px;color:#8b9aa6;letter-spacing:.4px;margin-top:4px;text-transform:uppercase}
+@media(max-width:760px){
+ .wrap{padding:14px}.hero{padding:25px 22px;min-height:250px}
+ .hero-art{width:210px;height:160px;right:-25px;opacity:.25}
+ .hero-content{max-width:100%}.hero h1{font-size:40px}
+ .stats{gap:9px}.stat{padding:14px;min-height:98px}
+ nav{margin-top:14px}
+}
+@media(max-width:520px){
+ .hero h1{font-size:35px}.hero p{font-size:14px}
+ #start .grid2>.card{padding-left:62px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="hero-content">
+  <div class="eyebrow">Laboratorio di informatica · Classe prima</div>
+  <h1>PC LAB<br>Gestione attività</h1>
+  <p>Un percorso pratico per conoscere le risorse del computer, utilizzare Gestione attività e imparare a individuare le cause dei rallentamenti.</p>
+  <div class="hero-chips"><span class="hero-chip">🧠 Hardware</span><span class="hero-chip">🪟 Windows</span><span class="hero-chip">📊 Monitoraggio</span><span class="hero-chip">🏆 Missioni XP</span></div>
+ </div>
+ <svg class="hero-art" viewBox="0 0 360 250" role="img" aria-label="Postazione informatica e monitoraggio delle risorse">
+ <defs>
+  <linearGradient id="screen" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#29485b"/><stop offset="1" stop-color="#172a38"/></linearGradient>
+  <linearGradient id="metal" x1="0" x2="1"><stop stop-color="#8499a6"/><stop offset="1" stop-color="#526a7a"/></linearGradient>
+ </defs>
+ <g opacity=".28" stroke="#9bb6c5" fill="none">
+  <path d="M12 214H348M32 20V230M320 12V230" stroke-dasharray="3 7"/>
+  <circle cx="292" cy="43" r="31"/><circle cx="292" cy="43" r="21"/>
+ </g>
+ <g transform="translate(30 20)">
+  <rect x="14" y="12" width="238" height="151" rx="9" fill="#0c141b" stroke="#718a99" stroke-width="5"/>
+  <rect x="24" y="22" width="218" height="131" rx="4" fill="url(#screen)"/>
+  <rect x="24" y="22" width="218" height="18" rx="4" fill="#334a59"/>
+  <circle cx="35" cy="31" r="2.6" fill="#c18d77"/><circle cx="45" cy="31" r="2.6" fill="#c3a36f"/><circle cx="55" cy="31" r="2.6" fill="#7fa28c"/>
+  <rect x="38" y="53" width="59" height="85" rx="3" fill="#213746" stroke="#587486"/>
+  <path d="M48 66H86M48 76H78M48 86H83M48 96H74M48 106H84M48 116H68" stroke="#8ca7b5" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <rect x="108" y="53" width="119" height="39" rx="3" fill="#1e3544" stroke="#587486"/>
+  <path d="M119 80L139 69L156 76L178 60L197 68L216 57" fill="none" stroke="#85b8c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="178" cy="60" r="3.5" fill="#d2b078"/>
+  <rect x="108" y="101" width="54" height="37" rx="3" fill="#263e4d" stroke="#587486"/>
+  <rect x="170" y="101" width="57" height="37" rx="3" fill="#263e4d" stroke="#587486"/>
+  <path d="M118 127V115H125V127M130 127V108H137V127M142 127V119H149V127" fill="none" stroke="#86a994" stroke-width="3"/>
+  <path d="M180 127H216M180 119H209M180 111H200" stroke="#a9b8c1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M115 164H151L158 185H108Z" fill="url(#metal)" stroke="#526a7a" stroke-width="2"/>
+  <path d="M82 187H184L201 196H66Z" fill="#8c9da8" stroke="#526a7a" stroke-width="2"/>
+  <rect x="268" y="84" width="42" height="111" rx="5" fill="#293d4b" stroke="#6e8796" stroke-width="3"/>
+  <rect x="275" y="94" width="28" height="66" rx="2" fill="#172a37" stroke="#587486"/>
+  <path d="M281 105H297M281 115H293M281 125H297M281 135H289" stroke="#83a6b6" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="289" cy="176" r="4" fill="#82a890"/>
+  <path d="M260 106H250M260 145H250" stroke="#83b8c5" stroke-width="2" stroke-dasharray="3 4"/>
+ </g>
+</svg>
+</header>
+<div class="stats">
+ <div class="stat"><div class="label">Punti esperienza</div><strong id="xp">0</strong><span>XP</span></div>
+ <div class="stat"><div class="label">Livello tecnico</div><strong id="rank" style="font-size:19px">Apprendista</strong><span>Il tuo percorso</span></div>
+ <div class="stat"><div class="label">Traguardi completati</div><strong id="missions">0/6</strong><span>Obiettivi raggiunti</span></div>
+</div>
+<div class="progress"><span id="globalbar" style="width:0%"></span></div>
+<div class="progress-caption"><span>Avanzamento del percorso</span><b id="progresslabel">0% completato</b></div>
+<div class="card mt"><div class="tag">Traguardi del percorso</div><div class="badge-grid mt" id="badges">
+ <div class="badge-item" data-badge="first"><span class="medal">🌱</span><b>Primo passo</b><small>Completa la teoria</small></div>
+ <div class="badge-item" data-badge="observer"><span class="medal">🔎</span><b>Osservatore</b><small>Registra i dati</small></div>
+ <div class="badge-item" data-badge="mission"><span class="medal">🧩</span><b>Problem solver</b><small>Supera le missioni</small></div>
+ <div class="badge-item" data-badge="quiz"><span class="medal">📝</span><b>Studioso</b><small>Completa la verifica</small></div>
+ <div class="badge-item" data-badge="expert"><span class="medal">🛠️</span><b>Tecnico</b><small>Consegna l'esame</small></div>
+ <div class="badge-item" data-badge="master"><span class="medal">🏆</span><b>Master PC</b><small>Raggiungi 200 XP</small></div>
+</div></div>
+<nav>
+ <button class="tab active" data-page="start">Home</button><button class="tab" data-page="theory">Conosci il PC</button><button class="tab" data-page="windows">Windows Lab</button><button class="tab" data-page="sim">Simulatore</button><button class="tab" data-page="missions">Missioni</button><button class="tab" data-page="test">Verifica</button><button class="tab" data-page="final">Esame finale</button>
+</nav>
+<main>
+<section id="start" class="view">
+ <h2 class="heading">Il laboratorio è aperto.</h2><p class="sub">Hai ricevuto una richiesta di assistenza: un computer è lento. Il tuo compito è capire perché.</p>
+ <div class="card"><div class="tag">Incarico n. 001 · Assistenza tecnica</div><h2>Prima di intervenire, osserva.</h2><p class="muted">Utilizzerai Gestione attività di Windows per controllare i processi, misurare l'utilizzo delle risorse e capire quali programmi stanno impegnando il computer.</p>
+ <div class="grid2 mt"><div class="notice"><b>Il tuo obiettivo</b><br>Riconoscere CPU, RAM, disco, rete e processi.</div><div class="notice"><b>La regola</b><br>Mai terminare un processo sconosciuto o di sistema senza averlo identificato.</div></div><button class="primary mt" data-open="theory">Inizia il laboratorio →</button></div>
+ <h2 class="heading mt">Percorso di lavoro</h2><div class="grid2"><div class="card" data-symbol="▦"><b>Le risorse hardware</b><p class="small muted">CPU, RAM, disco e rete.</p></div><div class="card" data-symbol="▤"><b>Gestione attività</b><p class="small muted">Le schede e le loro funzioni.</p></div><div class="card" data-symbol="⌁"><b>Simulazione</b><p class="small muted">Un PC virtuale da analizzare.</p></div><div class="card" data-symbol="✓"><b>Sfide e verifica</b><p class="small muted">Problemi da risolvere e test finale.</p></div></div>
+</section>
+<section id="theory" class="view hidden">
+ <h2 class="heading">Conosci il computer</h2><p class="sub">Seleziona un componente per scoprirne la funzione e il comportamento.</p>
+ <div class="card mb"><div class="tag">Anatomia del PC · Seleziona un componente</div><div class="pc-illustration mt">
+ <div class="pc-tower"><div class="pc-case"><span class="part cpu">CPU</span><span class="part ram">RAM</span><span class="part disk">SSD</span><span class="part net">NET</span></div></div>
+ <div class="component-list">
+  <button class="component-key" data-hw="CPU"><i class="key-dot"></i><span><b>CPU</b><br><span class="muted small">Esegue le istruzioni</span></span></button>
+  <button class="component-key" data-hw="RAM"><i class="key-dot purple"></i><span><b>RAM</b><br><span class="muted small">Memoria temporanea</span></span></button>
+  <button class="component-key" data-hw="DISCO"><i class="key-dot gold"></i><span><b>Disco</b><br><span class="muted small">Conserva i dati</span></span></button>
+  <button class="component-key" data-hw="RETE"><i class="key-dot green"></i><span><b>Rete</b><br><span class="muted small">Scambia informazioni</span></span></button>
+ </div>
+</div></div>
+ <div id="hwinfo" class="card mt"><span class="tag">Scheda tecnica</span><p class="small muted">Scegli un componente per visualizzare la spiegazione.</p></div>
+ <div class="card mt"><b>Che cos'è un processo?</b><p class="small muted">Un processo è un programma in esecuzione. Quando apri un browser, un editor o un altro software, il sistema operativo gestisce uno o più processi. Ogni processo può utilizzare una quantità diversa di CPU, RAM e risorse del disco.</p></div>
+ <button class="primary mt" id="theorydone">Ho studiato questa sezione ✓</button>
+</section>
+<section id="windows" class="view hidden">
+ <h2 class="heading">Esploriamo Windows</h2><p class="sub">Segui i passaggi sul computer reale e spunta le operazioni completate.</p>
+ <div class="card"><b>Aprire Gestione attività</b><div class="notice">Premi sulla tastiera: <b>CTRL + SHIFT + ESC</b></div><p class="small muted">In alternativa: clic destro sul pulsante Start e seleziona Gestione attività, se disponibile nella versione di Windows utilizzata.</p><div class="lab-window">
+ <div class="window-bar"><span class="window-appmark">▦</span> Gestione attività <span class="muted">— anteprima didattica</span><span class="window-dots"><i></i><i></i><i></i></span></div>
+ <div class="window-body"><div class="window-side"><div class="selected">▦ Processi</div><div>◫ Prestazioni</div><div>◷ App di avvio</div><div>♙ Utenti</div><div>⚙ Servizi</div></div>
+ <div class="window-main"><b>Prestazioni</b><p class="small muted">Esempio illustrativo: i valori reali si rilevano sul PC in uso.</p>
+ <div class="mini-bars"><div class="mini-resource"><b>CPU</b><strong>18%</strong><div class="bar"><span style="width:18%"></span></div></div><div class="mini-resource"><b>Memoria</b><strong>62%</strong><div class="bar"><span style="width:62%;background:var(--violet)"></span></div></div><div class="mini-resource"><b>Disco</b><strong>7%</strong><div class="bar"><span style="width:7%;background:var(--amber)"></span></div></div><div class="mini-resource"><b>Rete</b><strong>3%</strong><div class="bar"><span style="width:3%;background:var(--green)"></span></div></div></div>
+ </div></div></div>
+ <div class="tag mt">Schede da esplorare sul PC reale</div><div id="realchecks"></div></div>
+ <div class="card mt"><b>Tabella di rilevazione</b><p class="small muted">Inserisci i dati che leggi sul tuo computer. I valori cambiano da dispositivo a dispositivo.</p>
+ <div class="grid2 mt"><label class="small">CPU (%)<input id="realcpu" type="number" min="0" max="100" placeholder="Es. 12"></label><label class="small">RAM (%)<input id="realram" type="number" min="0" max="100" placeholder="Es. 54"></label><label class="small">Disco (%)<input id="realdisk" type="number" min="0" max="100" placeholder="Es. 4"></label><label class="small">Rete (valore visualizzato)<input id="realnet" type="text" placeholder="Es. 0 Mbps"></label></div>
+ <label class="small" style="display:block;margin-top:12px">Quale processo utilizza più CPU?<input id="realprocess" type="text" placeholder="Scrivi il nome del processo"></label><button class="primary mt" id="savereading">Registra osservazione</button><div id="readingfeedback" class="small muted mt"></div></div>
+</section>
+<section id="sim" class="view hidden">
+ <h2 class="heading">Simulatore PC</h2><p class="sub">Sperimenta senza modificare il computer reale. I dati sono inventati a scopo didattico.</p>
+ <div class="card">
+  <div class="tag">Dashboard tecnica · ultimi 60 secondi</div>
+  <b>Monitoraggio risorse</b>
+  <div class="grid2 mt">
+   <div class="stat"><div class="label">CPU</div><strong id="scpu">0%</strong><div class="bar"><span id="bcpu" style="width:0%;background:#6f9db8"></span></div></div>
+   <div class="stat"><div class="label">RAM</div><strong id="sram">0%</strong><div class="bar"><span id="bram" style="width:0%;background:#9b91b6"></span></div></div>
+   <div class="stat"><div class="label">Disco</div><strong id="sdisk">0%</strong><div class="bar"><span id="bdisk" style="width:0%;background:#c7a36c"></span></div></div>
+   <div class="stat"><div class="label">Rete</div><strong id="snet">0%</strong><div class="bar"><span id="bnet" style="width:0%;background:#80a990"></span></div></div>
+  </div>
+  <div class="chart-wrap">
+   <div class="chart-head"><b>Andamento temporale</b><span>scala 0–100% · finestra 60 s</span></div>
+   <canvas id="reschart" width="1100" height="280" aria-label="Grafico temporale di CPU, RAM, disco e rete"></canvas>
+   <div class="axis-note"><span>−60 s</span><span>−30 s</span><span>adesso</span></div>
+   <div class="legend">
+    <span><i style="background:#6f9db8"></i>CPU</span>
+    <span><i style="background:#9b91b6"></i>RAM</span>
+    <span><i style="background:#c7a36c"></i>Disco</span>
+    <span><i style="background:#80a990"></i>Rete</span>
+   </div>
+  </div>
+  <div class="notice"><b>Console di simulazione:</b> avvia o termina i processi. Il grafico registra un campione al secondo e reagisce subito al cambiamento di carico. I dati sono simulati.</div>
+  <div class="mt"><b>Processi attivi</b><div id="procs"></div></div>
+  <div class="mt" style="display:flex;gap:7px;flex-wrap:wrap"><button class="primary" id="addbrowser">+ Browser</button><button class="secondary" id="addeditor">+ Editor</button><button class="secondary" id="addvideo">+ Video</button><button class="secondary" id="sort">Ordina CPU ↓</button><button class="secondary" id="reset">Ripristina</button></div>
+  <div id="simmsg" class="feedback">Prova ad aprire un browser e osserva come sale la linea della RAM nei secondi successivi.</div>
+ </div>
+ <div class="notice"><b>Attenzione:</b> nella simulazione alcuni processi sono protetti. Nella realtà non bisogna terminare processi di sistema o applicazioni sconosciute.</div>
+</section>
+<section id="missions" class="view hidden"><h2 class="heading">Missioni operative</h2><p class="sub">Leggi il problema, scegli la soluzione migliore e scopri se hai ragionato correttamente.</p><div id="missionlist"></div></section>
+<section id="test" class="view hidden">
+ <h2 class="heading">Verifica delle conoscenze</h2><p class="sub">10 domande. Una sola risposta corretta. Ogni risposta esatta vale 10 punti.</p>
+ <div class="card"><div style="display:flex;justify-content:space-between"><span class="tag" id="qnum">DOMANDA 1/10</span><b id="qscore">0/100</b></div><div class="progress mt"><span id="qbar" style="width:0%"></span></div><h3 id="qtext" class="mt"></h3><div id="qopts"></div><div id="qfeedback" class="feedback" hidden></div><button class="primary mt" id="qnext" hidden>Avanti →</button><div id="qresult" hidden class="mt"><h2 id="qfinal"></h2><p class="small muted">Verifica conclusa. Puoi ripetere il test.</p><button class="primary" id="qretry">Ripeti la verifica</button></div></div>
+</section>
+<section id="final" class="view hidden">
+ <h2 class="heading">Esame finale: tecnico per un giorno</h2><p class="sub">Un computer della scuola presenta rallentamenti. Devi formulare una diagnosi e proporre un intervento corretto.</p>
+ <div class="card"><span class="tag">Rapporto di assistenza n. 024</span><h3>Il PC della segreteria è lento.</h3><p class="small muted">Dalla scheda Prestazioni rilevi: CPU 31%, RAM 97%, disco 16%, rete 3%. Nella scheda Processi noti che un browser con numerose schede aperte occupa molta memoria.</p><div class="grid2 mt"><div class="stat"><div class="label">CPU</div><strong>31%</strong></div><div class="stat"><div class="label">RAM</div><strong style="color:#c17a31">97%</strong></div><div class="stat"><div class="label">Disco</div><strong>16%</strong></div><div class="stat"><div class="label">Rete</div><strong>3%</strong></div></div><div id="finalqs" class="mt"></div><button class="primary mt" id="submitfinal">Consegna rapporto</button><div id="finalfeedback" class="feedback" hidden></div></div>
+</section>
+</main>
+<div class="footer">PC LAB · Laboratorio di informatica · Impara, sperimenta, diagnostica</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let xp=0,done=new Set(),missionDone=new Set(),qi=0,qp=0,qa=false,finalSent=false,testRewarded=false;
+function refresh(){
+ $('xp').textContent=xp;
+ $('missions').textContent=done.size+'/6';
+ $('rank').textContent=xp>=200?'Tecnico esperto':xp>=100?'Tecnico junior':xp>=40?'Operatore PC':'Apprendista';
+ const pct=Math.round(done.size/6*100);$('globalbar').style.width=pct+'%';$('progresslabel').textContent=pct+'% completato';
+ const unlock={first:done.has('teoria'),observer:done.has('rilevazione'),mission:done.has('missioni'),quiz:done.has('test'),expert:done.has('finale'),master:xp>=200};
+ Object.entries(unlock).forEach(([k,v])=>{const el=document.querySelector('[data-badge="'+k+'"]');if(el)el.classList.toggle('unlocked',v)});
+}
+function earn(n){xp+=n;refresh()}function finish(k,n){if(!done.has(k)){done.add(k);earn(n);refresh()}}
+function page(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='sim'&&typeof drawChart==='function')requestAnimationFrame(drawChart)}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>page(b.dataset.open));
+const hw={CPU:['Il processore','La CPU (Central Processing Unit) esegue le istruzioni dei programmi. Quando un software richiede molti calcoli, l’utilizzo della CPU può aumentare.','Esempio: elaborare un video o comprimere un file.'],RAM:['La memoria di lavoro','La RAM contiene temporaneamente i dati utilizzati dai programmi in esecuzione. È volatile: perde il contenuto quando il computer viene spento.','Esempio: aprire molte applicazioni può aumentare l’occupazione della RAM.'],DISCO:['La memoria di massa','SSD e HDD conservano sistema operativo, programmi e documenti anche a computer spento.','Esempio: installare un programma comporta la scrittura di dati sul disco.'],RETE:['La comunicazione','La rete consente al computer di scambiare dati con altri dispositivi e con Internet.','Esempio: scaricare un file o partecipare a una videoconferenza.']};
+document.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>{let x=hw[b.dataset.hw];$('hwinfo').innerHTML='<b>'+x[0]+'</b><p class="small">'+x[1]+'</p><div class="notice">'+x[2]+'</div>'});
+$('theorydone').onclick=()=>{finish('teoria',20);$('theorydone').textContent='Sezione completata ✓'};
+['Apri Gestione attività con CTRL + SHIFT + ESC.','Osserva la scheda Processi.','Ordina i processi per utilizzo della CPU.','Individua il processo che occupa più memoria.','Apri Prestazioni e osserva il grafico CPU.','Controlla memoria, disco e rete.','Individua le app configurate per l’avvio automatico.'].forEach(t=>{let l=document.createElement('label');l.className='tick';l.innerHTML='<input type="checkbox"><span>'+t+'</span>';l.querySelector('input').onchange=()=>{if([...$('realchecks').querySelectorAll('input')].every(x=>x.checked))finish('windows',25)};$('realchecks').append(l)});
+$('savereading').onclick=()=>{let v=['realcpu','realram','realdisk'].map(id=>$(id).value);if(v.some(x=>x===''||+x<0||+x>100)){$('readingfeedback').textContent='Inserisci valori validi da 0 a 100 per CPU, RAM e disco.';return}$('readingfeedback').textContent='Osservazione registrata: CPU '+v[0]+'%, RAM '+v[1]+'%, disco '+v[2]+'%. Rete: '+$('realnet').value+'. Processo: '+($('realprocess').value||'non indicato')+'.';finish('rilevazione',15)};
+let procs=[],nextProcId=100;const base=[['Esplora risorse',2,5,1,true],['Browser',12,20,2,false],['Antivirus',4,8,1,true],['Editor di testo',3,4,0,false],['Servizio di sistema',5,9,2,true],['Gestione attività',2,2,0,true]];
+const hist={cpu:[],ram:[],disk:[],net:[]};
+const series=[['cpu','#6f9db8'],['ram','#9b91b6'],['disk','#c7a36c'],['net','#80a990']];
+const WINDOW=60;
+function targets(){
+ return {
+  cpu:Math.min(100,10+procs.reduce((s,p)=>s+p.cpu,0)),
+  ram:Math.min(100,5+procs.reduce((s,p)=>s+p.ram,0)),
+  disk:Math.min(100,3+procs.reduce((s,p)=>s+p.disk,0)),
+  net:Math.min(100,5+procs.filter(p=>/browser/i.test(p.name)).length*9)
+ };
+}
+function sample(noise){
+ const t=targets();
+ series.forEach(([k])=>{
+  const j=noise?(Math.random()*2.4-1.2):0;
+  const prev=hist[k].length?hist[k][hist[k].length-1]:t[k];
+  const v=Math.max(0,Math.min(100,prev*0.35+t[k]*0.65+j));
+  hist[k].push(Math.round(v*10)/10);
+  if(hist[k].length>WINDOW)hist[k].shift();
+ });
+ paintMeters();
+ drawChart();
+}
+function paintMeters(){
+ const t=targets();
+ series.forEach(([k])=>{
+  const last=hist[k].length?hist[k][hist[k].length-1]:t[k];
+  const shown=Math.round(last);
+  $('s'+k).textContent=shown+'%';
+  $('b'+k).style.width=shown+'%';
+ });
+}
+function drawChart(){
+ const c=$('reschart');if(!c)return;
+ const dpr=window.devicePixelRatio||1;
+ const w=c.clientWidth||900,h=220;
+ if(c.width!==Math.floor(w*dpr)||c.height!==Math.floor(h*dpr)){c.width=Math.floor(w*dpr);c.height=Math.floor(h*dpr)}
+ const g=c.getContext('2d');
+ g.setTransform(dpr,0,0,dpr,0,0);
+ g.clearRect(0,0,w,h);
+ const L=36,R=10,T=12,B=8;
+ const pw=w-L-R,ph=h-T-B;
+ g.strokeStyle='#2c3c48';g.lineWidth=1;g.font='11px Segoe UI,Arial';g.fillStyle='#8b9aa6';
+ for(let p=0;p<=100;p+=25){
+  const y=T+ph*(1-p/100);
+  g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();
+  g.fillText(p+'%',2,y+4);
+ }
+ for(let s=0;s<=60;s+=15){
+  const x=L+pw*(s/60);
+  g.beginPath();g.moveTo(x,T);g.lineTo(x,T+ph);g.stroke();
+ }
+ series.forEach(([k,color])=>{
+  const arr=hist[k];if(!arr.length)return;
+  g.beginPath();g.strokeStyle=color;g.lineWidth=1.8;g.lineJoin='round';
+  arr.forEach((v,i)=>{
+   const x=L+pw*((WINDOW-arr.length+i)/(WINDOW-1));
+   const y=T+ph*(1-v/100);
+   if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  });
+  g.stroke();
+ });
+}
+function renderSim(){
+ let list=$('procs');
+ list.innerHTML='<div class="rowitem head"><span>Processo</span><span>CPU</span><span>RAM</span><span class="disk">Disco</span><span>Azione</span></div>';
+ procs.forEach(p=>{
+  let r=document.createElement('div');r.className='rowitem';
+  [p.name,p.cpu+'%',p.ram+'%',p.disk+'%'].forEach((v,i)=>{let s=document.createElement('span');s.textContent=v;if(i===3)s.className='disk';r.append(s)});
+  let b=document.createElement('button');b.textContent='Termina';b.disabled=p.safe;
+  b.onclick=()=>{procs=procs.filter(x=>x.id!==p.id);renderSim();sample(false);$('simmsg').textContent='Hai terminato '+p.name+'. La linea della RAM scende nei secondi successivi. Prima di chiudere un programma reale, salva il lavoro.'};
+  r.append(b);list.append(r);
+ });
+ paintMeters();
+}
+function fillHistory(){series.forEach(([k])=>hist[k]=[]);for(let i=0;i<WINDOW;i++)sample(true)}
+function reset(){procs=base.map((p,i)=>({id:i,name:p[0],cpu:p[1],ram:p[2],disk:p[3],safe:p[4]}));renderSim();fillHistory();$('simmsg').textContent='Simulazione ripristinata. Il grafico mostra gli ultimi 60 secondi di carico.'}
+function add(name,cpu,ram,disk){procs.push({id:nextProcId++,name,cpu,ram,disk,safe:false});renderSim();sample(false);$('simmsg').textContent='Hai avviato '+name+'. Osserva come le linee si spostano verso il nuovo carico.'}
+$('addbrowser').onclick=()=>add('Nuovo browser',13,19,3);$('addeditor').onclick=()=>add('Editor di codice',5,11,1);$('addvideo').onclick=()=>add('Riproduzione video',17,13,4);
+$('sort').onclick=()=>{procs.sort((a,b)=>b.cpu-a.cpu);renderSim();$('simmsg').textContent='Processi ordinati in base all’utilizzo della CPU.'};
+$('reset').onclick=reset;reset();
+setInterval(()=>sample(true),1000);
+window.addEventListener('resize',drawChart);
+const missions=[['Computer rallentato','La CPU è al 96%. Un programma di elaborazione video sta lavorando.','Qual è il primo passo?',['Terminare tutti i processi','Identificare il programma e verificare cosa sta facendo','Spegnere il computer tenendo premuto il pulsante'],1,'Occorre identificare il processo e capire se il carico è giustificato.'],['Memoria quasi piena','La RAM è al 94%. Sono aperti molti programmi e numerose schede del browser.','Quale intervento è più sensato?',['Chiudere le applicazioni non necessarie dopo aver salvato il lavoro','Eliminare file a caso','Disattivare l’antivirus'],0,'Chiudere le applicazioni non necessarie può liberare RAM.'],['Programma bloccato','Un editor non risponde e contiene un documento non salvato.','Cosa devi considerare?',['La chiusura potrebbe far perdere le modifiche','Il processo va sempre terminato subito','Bisogna eliminare il programma'],0,'La chiusura forzata può comportare la perdita dei dati non salvati.'],['Disco molto impegnato','La percentuale di utilizzo del disco è molto elevata.','Quale controllo effettui?',['Controllare i processi e le operazioni di lettura/scrittura','Cambiare la password','Disattivare la rete'],0,'Bisogna identificare quali processi stanno utilizzando il disco.'],['Rete occupata','La rete mostra un traffico elevato.','Quale attività potrebbe causarlo?',['Un download di grandi dimensioni','La tastiera','La luminosità dello schermo'],0,'Download, streaming e sincronizzazioni possono generare traffico di rete.']];
+missions.forEach((m,i)=>{let box=document.createElement('div');box.className='card mb mission-card';box.innerHTML='<div class="tag">MISSIONE '+(i+1)+' · 10 XP</div><h3>'+m[0]+'</h3><p class="small muted">'+m[1]+'</p><b class="small">'+m[2]+'</b><div class="opts"></div><div class="feedback" hidden></div>';m[3].forEach((a,j)=>{let b=document.createElement('button');b.className='option';b.textContent=a;b.onclick=()=>{if(box.dataset.answered)return;box.dataset.answered=1;let ok=j===m[4];box.querySelectorAll('button').forEach((x,k)=>{x.disabled=true;if(k===m[4])x.classList.add('good')});if(!ok)b.classList.add('bad');let f=box.querySelector('.feedback');f.hidden=false;f.textContent=(ok?'Risposta corretta. ':'Risposta non corretta. ')+m[5];if(ok&&!missionDone.has(i)){missionDone.add(i);earn(10);if(missionDone.size===5)finish('missioni',20)}};box.querySelector('.opts').append(b)});$('missionlist').append(box)});
+const questions=[['A cosa serve la CPU?',['Conservare i file','Eseguire le istruzioni','Collegare il monitor'],1,'La CPU esegue le istruzioni dei programmi.'],['Quale memoria contiene temporaneamente i dati dei programmi in uso?',['RAM','SSD','DVD'],0,'La RAM è la memoria di lavoro.'],['Quale combinazione apre Gestione attività?',['CTRL + P','CTRL + SHIFT + ESC','ALT + TAB'],1,'È la scorciatoia diretta per aprire Gestione attività.'],['Quale scheda mostra grafici delle risorse?',['Prestazioni','App di avvio','Utenti'],0,'La scheda Prestazioni mostra i grafici delle risorse hardware.'],['Che cos’è un processo?',['Un componente fisico','Un programma in esecuzione','Un file eliminato'],1,'Un processo è un programma o un’istanza in esecuzione.'],['Cosa può accadere terminando un programma senza salvare?',['Si perde il lavoro non salvato','Si libera la RAM per sempre','Il PC si aggiorna'],0,'La chiusura può comportare la perdita dei dati non salvati.'],['A cosa serve la sezione App di avvio?',['A vedere i programmi che partono con Windows','A formattare il disco','A cambiare la risoluzione'],0,'Mostra i programmi configurati per avviarsi con Windows.'],['Quale memoria conserva i dati a computer spento?',['RAM','SSD o HDD','Cache CPU'],1,'SSD e HDD conservano i dati anche senza alimentazione.'],['Come si deve trattare un processo sconosciuto?',['Terminarlo subito','Identificarlo prima di intervenire','Cancellare la cartella Windows'],1,'Bisogna identificare un processo prima di intervenire.'],['Cosa può indicare un utilizzo elevato della rete?',['Scambio intenso di dati','RAM guasta','CPU spenta'],0,'Download, streaming e sincronizzazioni possono aumentare il traffico.']];
+function showQ(){qa=false;$('qfeedback').hidden=true;$('qnext').hidden=true;$('qresult').hidden=true;if(qi>=questions.length){$('qtext').textContent='Verifica completata';$('qopts').innerHTML='';$('qresult').hidden=false;$('qfinal').textContent=qp+'/100 punti';if(!testRewarded){testRewarded=true;finish('test',20)}return}let q=questions[qi];$('qnum').textContent='DOMANDA '+(qi+1)+'/10';$('qscore').textContent=qp+'/100';$('qbar').style.width=qi*10+'%';$('qtext').textContent=q[0];$('qopts').innerHTML='';q[1].forEach((a,j)=>{let b=document.createElement('button');b.className='option';b.textContent=a;b.onclick=()=>{if(qa)return;qa=true;let ok=j===q[2];if(ok){qp+=10;if(!testRewarded)earn(10)}$('qopts').querySelectorAll('button').forEach((x,k)=>{x.disabled=true;if(k===q[2])x.classList.add('good')});if(!ok)b.classList.add('bad');$('qscore').textContent=qp+'/100';$('qfeedback').hidden=false;$('qfeedback').textContent=(ok?'Esatto! ':'Non proprio. ')+q[3];$('qnext').hidden=false;$('qnext').textContent=qi===9?'Mostra risultato':'Prossima domanda →'};$('qopts').append(b)})}
+$('qnext').onclick=()=>{qi++;showQ()};$('qretry').onclick=()=>{qi=0;qp=0;showQ()};showQ();
+const finals=[['Quale risorsa appare maggiormente impegnata?',['CPU','RAM','Rete'],1,'La RAM è al 97%, quindi è la risorsa più impegnata.'],['Quale controllo effettueresti per primo?',['Individuare i processi che occupano più memoria','Disattivare i servizi di Windows','Formattare il disco'],0,'È importante individuare i processi che consumano più memoria.'],['Quale intervento può essere ragionevole?',['Chiudere applicazioni non necessarie dopo aver salvato il lavoro','Terminare tutti i processi di sistema','Spegnere il PC senza avviso'],0,'Chiudere applicazioni non necessarie, dopo aver salvato i dati, è un intervento sensato.'],['Quale conclusione puoi trarre?',['La RAM è probabilmente il primo elemento da approfondire','La rete è sicuramente guasta','Il disco è certamente danneggiato'],0,'I dati suggeriscono un problema legato all’elevato utilizzo della memoria, da approfondire.']];
+finals.forEach(q=>{let box=document.createElement('div');box.className='mb';box.innerHTML='<b class="small">'+q[0]+'</b><div class="opts"></div>';q[1].forEach((a,j)=>{let b=document.createElement('button');b.className='option';b.textContent=a;b.dataset.answer=j;box.querySelector('.opts').append(b)});$('finalqs').append(box)});
+$('finalqs').onclick=e=>{let b=e.target.closest('button');if(!b||finalSent)return;b.parentElement.querySelectorAll('button').forEach(x=>{x.classList.remove('selected');x.style.borderColor=''});b.classList.add('selected');b.style.borderColor='#438dcc'};
+$('submitfinal').onclick=()=>{if(finalSent)return;let score=0;finals.forEach((q,i)=>{let box=$('finalqs').children[i],sel=box.querySelector('.selected');if(sel&&+sel.dataset.answer===q[2])score++;box.querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('good')});let p=document.createElement('p');p.className='small muted';p.textContent=q[3];box.append(p)});finalSent=true;$('finalfeedback').hidden=false;$('finalfeedback').textContent='Rapporto consegnato: '+score+'/4 risposte corrette. '+(score>=3?'Ottimo lavoro: diagnosi ragionata e intervento appropriato.':'Rivedi le spiegazioni e ripassa la procedura di diagnosi.');if(score>=3)finish('finale',30)};
+refresh();
+})();
+</script>
+</body>
+</html>
