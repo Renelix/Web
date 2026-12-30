@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>IISS Augusto Righi: laboratorio micro:bit</title>
+<meta name="claude:search" content="Sito e presentazione per l’orientamento dell’IISS Augusto Righi su microcontrollori e micro:bit. Si disegna su un micro:bit virtuale, si sfida un hacker a sfida e risposta e si scoprono progetti da costruire.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef1fc;--fg:#101747;--card:#fff;--red:#c80f3a;--gold:#d99a0b;--btnfg:#fff;--board:#0d0f14;--boardfg:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1440;--fg:#f1f3ff;--card:#19215c;--red:#ff5676;--gold:#ffc53d;--btnfg:#19040c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1440;--fg:#f1f3ff;--card:#19215c;--red:#ff5676;--gold:#ffc53d;--btnfg:#19040c;color-scheme:dark}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:clamp(18px,1.75vw,28px)/1.5 Figtree,system-ui,sans-serif}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 5vw 10px;background:var(--bg);border-bottom:5px solid var(--gold)}
+header b{font-size:1.15em}
+section{min-height:100vh;box-sizing:border-box;scroll-snap-align:start;padding:96px 7vw 40px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+h1,h2{font-family:Doto,monospace;font-weight:900;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(3rem,8vw,7.5rem)}h2{font-size:clamp(2.3rem,5.5vw,4.6rem)}h3{margin:0 0 4px}
+p{margin:0;max-width:60ch}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:36px;align-items:center}
+.col{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.board{background:var(--board);color:var(--boardfg);border-radius:26px;padding:26px 22px 0;box-sizing:border-box;width:100%;max-width:440px;margin:auto;box-shadow:0 30px 60px -22px #000a}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.m{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(220px,44vw);margin:auto}
+.m *{aspect-ratio:1;border:0;border-radius:4px;background:#2b303c;padding:0}
+.m button{cursor:pointer}
+.m .on{background:#ff2d4f;box-shadow:0 0 12px #ff2d4f}
+.ab{width:52px;height:52px;flex:none;border-radius:50%;background:#333948;border:4px solid #b9bfd0;color:#fff;font:700 18px Figtree,sans-serif;cursor:pointer}
+.pins{height:32px;margin-top:18px;background:repeating-linear-gradient(90deg,#ffc53d 0 14px,transparent 14px 22px)}
+.btn{font:700 1em Figtree,system-ui,sans-serif;background:var(--red);color:var(--btnfg);border:2px solid var(--red);border-radius:10px;padding:12px 22px;cursor:pointer}
+.alt{background:transparent;color:var(--fg);border-color:var(--fg)}
+.board .alt{color:var(--boardfg);border-color:var(--boardfg);display:block;margin:18px auto 0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:4px;background:var(--gold);border-radius:14px;overflow:hidden;border:4px solid var(--gold)}
+.flow div{background:var(--card);padding:28px 24px}
+.flow h3{font:900 2.4rem Doto,monospace;color:var(--red)}
+.idea{display:flex;gap:20px;align-items:center}
+.idea .m{width:72px;gap:3px;margin:0;flex:none;background:var(--board);padding:9px;border-radius:12px}
+.idea .m *{border-radius:2px}
+#log{min-height:6em;background:var(--card);border-left:6px solid var(--gold);padding:14px 18px;width:100%;box-sizing:border-box}
+.shake{animation:sh .5s}@keyframes sh{25%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-4deg)}}
+.c{position:fixed;top:-12px;width:11px;height:11px;background:var(--red);z-index:9;pointer-events:none;animation:f 2.6s ease-in forwards}
+@keyframes f{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shake,.c{animation:none;display:revert}.c{display:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;align-items:start}
+.wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+details{background:var(--card);border:3px solid var(--gold);border-radius:14px;padding:16px 18px}
+summary{cursor:pointer;font-weight:700;display:flex;gap:16px;align-items:center;list-style:none}
+summary .m{width:80px;gap:3px;margin:0;padding:9px;background:var(--board);border-radius:12px;flex:none}
+details p{margin-top:12px}
+input[type=text],input[type=number]{font:inherit;padding:10px 14px;border-radius:10px;border:2px solid var(--fg);background:var(--card);color:var(--fg);max-width:100%}
+.blk{font:700 .9em Figtree,system-ui,sans-serif;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left}
+.stack{display:flex;flex-direction:column;gap:4px;background:var(--card);border:3px dashed var(--gold);border-radius:14px;padding:12px;min-height:170px;width:100%;box-sizing:border-box}
+.run{outline:4px solid var(--gold)}
+.big{font:900 clamp(1.8rem,4vw,3.2rem) Doto,monospace}
+</style>
+</head>
+<body>
+<header><b>IISS Augusto Righi, Taranto</b><button class="btn alt" id="full">Presenta</button></header>
+
+<section>
+ <div class="split">
+  <div class="col">
+   <h1>Accendi le tue idee</h1>
+   <p>Con un micro:bit bastano pochi blocchi per far reagire il mondo reale. Prova subito: scrivi il tuo nome, tocca i LED per disegnare, premi A, B o Scuoti.</p>
+   <div class="wrap"><input type="text" id="nm" maxlength="12" placeholder="Scrivi il tuo nome" aria-label="Il tuo nome"><button class="btn" id="go">Mostra sui LED</button><button class="btn alt" id="save">Salva immagine</button></div>
+   <p id="sm" aria-live="polite"></p><img id="pic" hidden alt="Il tuo nome sui LED" style="max-width:100%;border-radius:12px">
+  </div>
+  <div class="board" id="board">
+   <div class="row"><button class="ab" id="a" aria-label="Pulsante A">A</button><div class="m" id="led"></div><button class="ab" id="b" aria-label="Pulsante B">B</button></div>
+   <button class="btn alt" id="sh">Scuoti</button>
+   <div class="pins"></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Un computer che sta in una mano</h2>
+ <p>Un microcontrollore è un piccolo computer che svolge un compito preciso. Lo trovi nelle lavatrici, nelle auto e nei droni.</p>
+ <div class="flow">
+  <div><h3>Legge</h3>Pulsanti, movimento, luce e temperatura. Il micro:bit V2 sente anche i suoni.</div>
+  <div><h3>Decide</h3>Segue il programma che costruisci tu, a blocchi, con MakeCode.</div>
+  <div><h3>Agisce</h3>Accende LED, comunica via radio e, con i giusti collegamenti, muove motori.</div>
+ </div>
+</section>
+
+<section>
+ <h2>Programma tu</h2>
+ <p>Tocca i blocchi per metterli in fila, poi esegui. Missione: fai lampeggiare un cuore tre volte.</p>
+ <div class="split">
+  <div class="col"><div class="wrap" id="pal"></div>
+   <div class="stack"><b>quando premi Esegui</b><div id="prog" class="col" style="gap:4px"></div></div>
+   <label><input type="checkbox" id="rep"> ripeti 3 volte</label>
+   <div class="wrap"><button class="btn" id="run">Esegui</button><button class="btn alt" id="clr">Svuota</button></div>
+   <p id="mis" aria-live="polite"></p></div>
+  <div class="board"><div class="m" id="labm"></div><div class="pins"></div></div>
+ </div>
+</section>
+
+<section>
+ <div class="split">
+  <div class="col">
+   <h2>Riesci a ingannare la serratura?</h2>
+   <p>La serratura lancia un numero a caso. La chiave risponde con un calcolo che usa un segreto. Ascolta un’apertura, poi prova a ripeterla.</p>
+   <div class="row"><button class="btn" id="open">Apri con la chiave</button><button class="btn alt" id="hack">Fai l’hacker</button></div>
+   <div id="log" aria-live="polite">La porta è chiusa.</div>
+  </div>
+  <div class="board"><div class="m" id="lock"></div><div class="pins"></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>Scopri il segreto</h2>
+ <p>risposta = resto di (sfida × 7 + segreto) ÷ 100. Hai intercettato i due numeri: trova il segreto.</p>
+ <div class="big" id="gq"></div>
+ <div class="wrap"><input type="number" id="gans" min="1" max="99" aria-label="Il segreto"><button class="btn" id="gok">Verifica</button><button class="btn alt" id="gh">Indizio</button></div>
+ <p id="gfb" aria-live="polite"></p><p><b id="pts">Punti: 0</b></p>
+</section>
+
+<section>
+ <h2>Cosa puoi costruire</h2><p>Tocca un’idea per scoprirla.</p>
+ <div class="grid"><details><summary><div class="m" data-i="0111001010111111101111111"></div>Serratura sicura</summary><p>Chiave e serratura si parlano via radio con sfida e risposta.</p></details><details><summary><div class="m" data-i="1010101110110110111010101"></div>Veicolo solare</summary><p>Il progetto Micro:Bit Solar Vehicle del Righi.</p></details><details><summary><div class="m" data-i="0010001010010100111001110"></div>Stazione meteo</summary><p>La scheda legge la temperatura e la mostra sui LED.</p></details><details><summary><div class="m" data-i="1111111011101011000111111"></div>Messaggi radio</summary><p>Premi un tasto e compare un cuore sulla scheda del compagno.</p></details><details><summary><div class="m" data-i="1000100000001000000010001"></div>Dado elettronico</summary><p>Scuoti la scheda ed esce un numero a caso.</p></details><details><summary><div class="m" data-i="0100001010010100101000010"></div>Contapassi</summary><p>L’accelerometro sente il movimento e conta i passi.</p></details></div>
+</section>
+
+<section>
+ <h2>Al Righi le idee vanno lontano</h2>
+ <div class="flow">
+  <div><h3>Maker Faire</h3>La Serra Intelligente: primo posto a Ecologika, ricerca presentata ad ASTERA 2026 e stand alla Maker Faire Rome.</div>
+  <div><h3>Primo premio</h3>Concorso Storie di Alternanza, sezione istituti tecnici.</div>
+  <div><h3>Al Senato</h3>La 4BI premiata per il suo monitoraggio civico.</div>
+ </div>
+ <p><b>Scegli la tua strada: tocca un indirizzo.</b></p>
+ <div class="grid"><details><summary>Informatica e Telecomunicazioni</summary><p>Programmazione, reti e sistemi.</p></details><details><summary>Meccanica e Meccatronica</summary><p>Con la curvatura Robotica industriale.</p></details><details><summary>Elettronica</summary><p>Circuiti e dispositivi elettronici.</p></details><details><summary>Conduzione del mezzo aeronautico</summary><p>Il percorso per chi guarda al volo.</p></details><details><summary>Liceo Scientifico Sportivo</summary><p>Scienze e sport insieme.</p></details></div>
+</section>
+
+<section style="align-items:center;text-align:center">
+ <h1>Il futuro si programma al Righi</h1>
+ <p>Informatica e Telecomunicazioni: programmazione, reti, sistemi e tanto laboratorio. Il prossimo progetto può essere il tuo.</p>
+ <button class="btn" id="yes">Voglio esserci</button>
+ <p id="msg" aria-live="polite"></p>
+ <p style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a class="btn alt" style="text-decoration:none" target="_blank" rel="noopener" href="https://renelix.github.io/Web/MissioneSerratura.html">Leggi il progetto</a> <a class="btn alt" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.righitaranto.edu.it/orientamento/">Orientamento 2027/2028</a></p>
+</section>
+
+<script>
+const $=id=>document.getElementById(id), rnd=n=>Math.floor(Math.random()*n);
+function make(box,tag){for(let i=0;i<25;i++)box.appendChild(document.createElement(tag));return[...box.children]}
+const led=make($('led'),'button'), lock=make($('lock'),'i');
+const show=(els,s)=>els.forEach((e,i)=>e.classList.toggle('on',s[i]=='1'));
+document.querySelectorAll('[data-i]').forEach(x=>show(make(x,'i'),x.dataset.i));
+const heart='0101011111111110111000100', small='0000001010011100010000000', smile='0000001010000001000101110';
+const F=Object.fromEntries('25755 65656 34443 65556 74647 74644 34553 55755 72227 11152 55655 44447 57755 65555 25552 65644 25563 65655 34216 72222 55557 55552 55775 55255 55222 71247'.split(' ').map((c,i)=>[String.fromCharCode(65+i),c]));F[' ']='00000';
+const stop=els=>clearInterval(els.t), loop=(els,fn,ms)=>{stop(els);fn();els.t=setInterval(fn,ms)};
+const dice=i=>{const d=[[12],[6,18],[0,12,24],[6,8,16,18],[6,8,12,16,18],[6,8,11,13,16,18]][i];return Array.from({length:25},(_,k)=>+d.includes(k)).join('')};
+const myName=()=>$('nm').value.toUpperCase().normalize('NFD').replace(/[^A-Z ]/g,'').trim()||'RIGHI';
+function scroll(word,els=led){
+ const rows=Array(5).fill('00000');
+ for(const ch of word)rows.forEach((_,y)=>rows[y]+=(+F[ch][y]).toString(2).padStart(3,'0')+'0');
+ rows.forEach((_,y)=>rows[y]+='0000');
+ const n=rows[0].length-4;let x=0;
+ loop(els,()=>{show(els,rows.map(r=>r.substr(x,5)).join(''));x=(x+1)%n},140);
+ return n;
+}
+led.forEach((e,i)=>{e.setAttribute('aria-label','LED '+(i+1));e.onclick=()=>{stop(led);e.classList.toggle('on')}});
+const say=()=>scroll(myName());
+$('a').onclick=$('go').onclick=say;$('nm').onkeydown=e=>{if(e.key==='Enter')say()};
+$('b').onclick=()=>{let t=0;loop(led,()=>show(led,t++%2?small:heart),450)};
+$('sh').onclick=()=>{stop(led);const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');show(led,dice(rnd(6)))};
+scroll('RIGHI');
+$('save').onclick=()=>{
+ const w=myName(),cols=w.length*4+1,u=40,c=document.createElement('canvas');c.width=Math.max(cols*u,440);c.height=300;
+ const x=c.getContext('2d'),off=(c.width-cols*u)/2;x.fillStyle='#0d0f14';x.fillRect(0,0,c.width,c.height);
+ for(let r=0;r<5;r++){let bits='0';for(const ch of w)bits+=(+F[ch][r]).toString(2).padStart(3,'0')+'0';
+  [...bits].forEach((v,i)=>{x.fillStyle=v=='1'?'#ff2d4f':'#2b303c';x.fillRect(off+i*u+4,r*u+24,u-8,u-8)})}
+ x.fillStyle='#fff';x.font='700 22px system-ui,sans-serif';x.textAlign='center';x.fillText('IISS Augusto Righi, Taranto',c.width/2,268);
+ const url=c.toDataURL('image/png');$('pic').src=url;$('pic').hidden=false;
+ const a=document.createElement('a');a.href=url;a.download='nome-sui-led.png';a.click();
+ $('sm').textContent='Se il download non parte, tieni premuta l’immagine (o clicca col tasto destro) per salvarla.';
+};
+
+const closed='0111001010111111101111111', ok='0000000001000101010001000', no='1000101010001000101010001';
+const key=1+rnd(99);let last=null,back;show(lock,closed);
+function result(good,text){$('log').textContent=text;show(lock,good?ok:no);clearTimeout(back);back=setTimeout(()=>show(lock,closed),2500)}
+$('open').onclick=()=>{const c=rnd(100);last=(c*7+key)%100;result(true,`Sfida: ${c}. La chiave risponde ${last}. Porta aperta! L’hacker ha ascoltato tutto.`)};
+$('hack').onclick=()=>{
+ if(last===null){$('log').textContent='Non hai ancora ascoltato niente: prima qualcuno deve aprire con la chiave.';return}
+ const c=rnd(100),good=(c*7+key)%100===last;
+ result(good,`Nuova sfida: ${c}. Ripeti la vecchia risposta ${last}: `+(good?'è passata! Un colpo di fortuna su 100.':'porta chiusa. La risposta vecchia non vale più.'));
+};
+
+const secs=[...document.querySelectorAll('section')];
+addEventListener('keydown',e=>{
+ const next=['ArrowDown','ArrowRight','PageDown',' '].includes(e.key), prev=['ArrowUp','ArrowLeft','PageUp'].includes(e.key);
+ if(!next&&!prev||e.target.tagName==='INPUT'||(e.key===' '&&/BUTTON|SUMMARY/.test(e.target.tagName)))return;
+ e.preventDefault();
+ let i=0;secs.forEach((s,j)=>{if(s.offsetTop<=scrollY+innerHeight/3)i=j});
+ secs[Math.max(0,Math.min(secs.length-1,i+(next?1:-1)))].scrollIntoView();
+});
+$('full').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+function party(n){for(let i=0;i<n;i++){const s=document.createElement('i');s.className='c';s.style.cssText=`left:${rnd(100)}vw;animation-delay:${rnd(900)}ms;background:${['var(--red)','var(--gold)','var(--fg)'][i%3]}`;document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+$('yes').onclick=()=>{$('msg').textContent='Fantastico! Chiedi ai docenti in laboratorio come iscriverti.';party(90)};
+
+const lab=make($('labm'),'i'), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BL=[['mostra cuore','#1b64c0',()=>show(lab,heart)],['mostra faccina','#1b64c0',()=>show(lab,smile)],['mostra freccia','#1b64c0',()=>show(lab,'0010000010111110001000100')],['cancella schermo','#1b64c0',()=>show(lab,'')],['lancia il dado','#6a3fa0',()=>show(lab,dice(rnd(6)))],['scrivi il mio nome','#b0206e',()=>scroll(myName(),lab)]];
+let prog=[],busy=false;
+const block=b=>{const e=document.createElement('button');e.className='blk';e.textContent=b[0];e.style.background=b[1];return e};
+function draw(){$('prog').replaceChildren(...prog.map((b,i)=>{const e=block(b);e.title='Togli';e.onclick=()=>{if(!busy){prog.splice(i,1);draw()}};return e}))}
+BL.forEach(b=>{const e=block(b);e.onclick=()=>{if(!busy&&prog.length<8){prog.push(b);draw()}};$('pal').appendChild(e)});
+$('clr').onclick=()=>{if(!busy){prog=[];draw();stop(lab);show(lab,'');$('mis').textContent=''}};
+$('run').onclick=async()=>{
+ if(busy)return;
+ if(!prog.length){$('mis').textContent='Prima tocca almeno un blocco.';return}
+ busy=true;stop(lab);const times=$('rep').checked?3:1;
+ for(let r=0;r<times;r++)for(let i=0;i<prog.length;i++){
+  const e=$('prog').children[i];e.classList.add('run');const n=prog[i][2]();
+  await sleep(n?n*140:600);stop(lab);e.classList.remove('run');
+ }
+ busy=false;
+ const won=times===3&&prog.map(b=>b[0]).join()==='mostra cuore,cancella schermo';
+ $('mis').textContent=won?'Missione compiuta! Hai usato un ciclo.':'Programma eseguito. Indizio per la missione: cuore, cancella, ripeti.';
+ if(won)party(60);
+};
+
+let gc,gs,score=0,level=1,hint=false;
+function round(){gc=2+rnd(Math.min(97,level*10));gs=1+rnd(99);hint=false;$('gq').textContent=`Sfida ${gc}, risposta ${(gc*7+gs)%100}`;$('gans').value='';$('gfb').textContent='Qual è il segreto, da 1 a 99?'}
+function check(){
+ if(gs===null)return;
+ if(+$('gans').value!==gs){$('gfb').textContent='Non ancora, riprova.';return}
+ score+=hint?5:10;level++;gs=null;$('pts').textContent='Punti: '+score;$('gfb').textContent='Esatto! Arriva una sfida più difficile.';party(30);setTimeout(round,1600);
+}
+$('gok').onclick=check;$('gans').onkeydown=e=>{if(e.key==='Enter')check()};
+$('gh').onclick=()=>{if(gs===null)return;hint=true;$('gfb').textContent=`Calcola risposta − ${gc} × 7. Se è negativo, aggiungi 100 finché diventa positivo.`};
+round();
+</script>
+</body>
+</html>
